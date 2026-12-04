@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. // Interface Holographique Mark LXXXV</title>
+    <!-- Tailwind CSS pour la structure et la mise en page responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Polices futuristes Google Fonts (Orbitron & Rajdhani) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icônes FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Variables et thème cyberpunk / hologramme Stark Industries */
+        :root {
+            --jarvis-cyan: #00f3ff;
+            --jarvis-blue: #0066ff;
+            --jarvis-dark: #020813;
+            --jarvis-panel: rgba(4, 18, 38, 0.72);
+            --jarvis-border: rgba(0, 243, 255, 0.35);
+            --jarvis-alert: #ff3b30;
+            --jarvis-gold: #ffb800;
+        }
+
+        * {
+            box-sizing: border-box;
+            scrollbar-width: thin;
+            scrollbar-color: var(--jarvis-cyan) rgba(0, 20, 40, 0.5);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--jarvis-dark);
+            color: #e0f7ff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 45%, rgba(0, 119, 255, 0.14) 0%, rgba(2, 8, 19, 0.96) 65%),
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 36px 36px, 36px 36px;
+        }
+
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Effet de lueur néon */
+        .glow-text {
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.7), 0 0 20px rgba(0, 102, 255, 0.4);
+        }
+
+        .glow-box {
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.12), inset 0 0 20px rgba(0, 243, 255, 0.05);
+        }
+
+        /* Panneaux HUD avec coins découpés */
+        .hud-panel {
+            background: var(--jarvis-panel);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--jarvis-border);
+            position: relative;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .hud-panel:hover {
+            border-color: rgba(0, 243, 255, 0.65);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.18), inset 0 0 25px rgba(0, 243, 255, 0.08);
+        }
+
+        /* Coins de ciblage HUD */
+        .hud-corner::before,
+        .hud-corner::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-color: var(--jarvis-cyan);
+            border-style: solid;
+            pointer-events: none;
+        }
+        .hud-corner::before {
+            top: -1px;
+            left: -1px;
+            border-width: 2px 0 0 2px;
+        }
+        .hud-corner::after {
+            bottom: -1px;
+            right: -1px;
+            border-width: 0 2px 2px 0;
+        }
+
+        /* Animations du Réacteur Arc Central */
+        .arc-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (min-width: 768px) {
+            .arc-container {
+                width: 300px;
+                height: 300px;
+            }
+        }
+
+        .arc-ring {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            transition: all 0.4s ease;
+        }
+
+        .ring-outer {
+            width: 100%;
+            height: 100%;
+            border: 2px dashed rgba(0, 243, 255, 0.45);
+            animation: spin-cw 28s linear infinite;
+        }
+
+        .ring-seg-1 {
+            width: 88%;
+            height: 88%;
+            border: 4px solid transparent;
+            border-top-color: var(--jarvis-cyan);
+            border-bottom-color: var(--jarvis-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.35);
+            animation: spin-ccw 14s linear infinite;
+        }
+
+        .ring-seg-2 {
+            width: 74%;
+            height: 74%;
+            border: 2px dotted rgba(0, 243, 255, 0.75);
+            animation: spin-cw 10s linear infinite;
+        }
+
+        .ring-seg-3 {
+            width: 60%;
+            height: 60%;
+            border: 3px solid transparent;
+            border-left-color: #38bdf8;
+            border-right-color: var(--jarvis-cyan);
+            animation: spin-ccw 6s linear infinite;
+        }
+
+        .arc-core {
+            width: 36%;
+            height: 36%;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffffff 0%, #7aefff 35%, #0088ff 75%, rgba(0, 50, 150, 0.2) 100%);
+            box-shadow: 0 0 30px #00f3ff, 0 0 60px #0077ff, inset 0 0 15px #ffffff;
+            animation: core-breathe 3.5s ease-in-out infinite;
+            z-index: 5;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+        }
+
+        .arc-core:hover {
+            transform: scale(1.06);
+        }
+
+        /* États actifs du cœur (Écoute / Parole / Réflexion) */
+        .state-listening .ring-seg-1,
+        .state-listening .ring-seg-3 {
+            border-top-color: #ff3b30;
+            border-bottom-color: #ff3b30;
+            border-left-color: #ff9500;
+            border-right-color: #ff9500;
+            animation-duration: 2.5s;
+        }
+        .state-listening .arc-core {
+            background: radial-gradient(circle, #ffffff 0%, #ffb3ad 35%, #ff3b30 80%, rgba(150, 0, 0, 0.2) 100%);
+            box-shadow: 0 0 35px #ff3b30, 0 0 70px #ff6b00;
+            animation: core-pulse-fast 0.8s ease-in-out infinite;
+        }
+
+        .state-speaking .ring-seg-1,
+        .state-speaking .ring-seg-2,
+        .state-speaking .ring-seg-3 {
+            animation-duration: 2s;
+        }
+        .state-speaking .arc-core {
+            box-shadow: 0 0 45px #00f3ff, 0 0 90px #00a2ff, inset 0 0 25px #ffffff;
+            animation: core-pulse-fast 0.45s ease-in-out infinite;
+        }
+
+        .state-thinking .ring-outer,
+        .state-thinking .ring-seg-1,
+        .state-thinking .ring-seg-3 {
+            animation-duration: 1.5s;
+        }
+
+        /* Mode Protocole Sécurité / Alerte */
+        body.alert-mode {
+            --jarvis-cyan: #ff3b30;
+            --jarvis-border: rgba(255, 59, 48, 0.45);
+        }
+
+        @keyframes spin-cw {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spin-ccw {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        @keyframes core-breathe {
+            0%, 100% { transform: scale(0.96); opacity: 0.92; }
+            50% { transform: scale(1.04); opacity: 1; }
+        }
+
+        @keyframes core-pulse-fast {
+            0%, 100% { transform: scale(0.94); }
+            50% { transform: scale(1.12); }
+        }
+
+        /* Ligne de balayage HUD */
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.25), transparent);
+            animation: scan 7s linear infinite;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        @keyframes scan {
+            0% { top: -5%; }
+            100% { top: 105%; }
+        }
+
+        /* Bulles de chat */
+        .msg-jarvis {
+            background: linear-gradient(135deg, rgba(0, 119, 255, 0.18), rgba(0, 243, 255, 0.06));
+            border-left: 3px solid var(--jarvis-cyan);
+        }
+        .msg-user {
+            background: rgba(255, 255, 255, 0.05);
+            border-right: 3px solid #38bdf8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-2 sm:p-4 select-none">
+
+    <!-- Ligne de balayage holographique -->
+    <div class="scanline"></div>
+
+    <!-- Notification toast non intrusive -->
+    <div id="hud-toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-lg hud-panel border-cyan-400 text-cyan-200 font-orbitron text-xs sm:text-sm tracking-wider shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+        SYSTÈME INITIALISÉ
+    </div>
+
+    <!-- EN-TÊTE HUD -->
+    <header class="hud-panel hud-corner rounded-xl px-4 py-3 mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg border border-cyan-400/60 flex items-center justify-center bg-cyan-950/50 shadow-[0_0_12px_rgba(0,243,255,0.3)]">
+                <i class="fa-solid fa-atom text-cyan-400 text-lg animate-spin" style="animation-duration: 12s;"></i>
+            </div>
+            <div>
+                <h1 class="font-orbitron font-bold text-lg sm:text-xl tracking-widest text-cyan-300 glow-text">
+                    J.A.R.V.I.S. <span class="text-xs font-normal text-cyan-500 ml-1">OS v85.4</span>
+                </h1>
+                <p class="text-xs text-cyan-400/75 tracking-wider uppercase">Just A Rather Very Intelligent System // Stark Industries</p>
+            </div>
+        </div>
+
+        <!-- Contrôles rapides audio et statut -->
+        <div class="flex items-center gap-2 sm:gap-4">
+            <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-950/40 border border-cyan-500/30 text-xs">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="text-cyan-200 font-semibold tracking-wider">LIAISON SATELLITE : ACTIVE</span>
+            </div>
+
+            <button id="toggle-voice-btn" onclick="toggleVoiceOutput()" class="px-3 py-2 rounded-lg bg-cyan-950/60 hover:bg-cyan-900/70 border border-cyan-400/40 text-cyan-300 text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer" title="Activer/Désactiver la synthèse vocale">
+                <i id="voice-icon" class="fa-solid fa-volume-high text-cyan-400"></i>
+                <span class="hidden sm:inline">VOIX : ON</span>
+            </button>
+
+            <div class="text-right font-orbitron">
+                <div id="hud-time" class="text-base sm:text-lg font-bold text-cyan-300 glow-text">00:00:00</div>
+                <div id="hud-date" class="text-[11px] text-cyan-400/80 uppercase tracking-wider">-- --- ----</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- GRILLE PRINCIPALE HUD (3 COLONNES SUR DESKTOP) -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
+
+        <!-- COLONNE GAUCHE : TÉLÉMÉTRIE & DIAGNOSTICS -->
+        <section class="lg:col-span-3 flex flex-col gap-3 sm:gap-4 order-2 lg:order-1">
+            
+            <!-- Moniteur Système -->
+            <div class="hud-panel hud-corner rounded-xl p-4 glow-box">
+                <div class="flex items-center justify-between border-b border-cyan-500/30 pb-2 mb-3">
+                    <h2 class="font-orbitron text-xs sm:text-sm font-bold tracking-widest text-cyan-300 flex items-center gap-2">
+                        <i class="fa-solid fa-microchip text-cyan-400"></i> TÉLÉMÉTRIE NOYAU
+                    </h2>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono">NOMINAL</span>
+                </div>
+
+                <div class="space-y-3 text-xs sm:text-sm">
+                    <!-- CPU -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-cyan-200/80">PROCESSEUR NEURAL</span>
+                            <span id="cpu-val" class="font-orbitron text-cyan-300 font-bold">24%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900/90 rounded-full overflow-hidden border border-cyan-500/20">
+                            <div id="cpu-bar" class="h-full bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full transition-all duration-500" style="width: 24%"></div>
+                        </div>
+                    </div>
+
+                    <!-- RAM -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-cyan-200/80">MÉMOIRE HOLOGRAPHIQUE</span>
+                            <span id="ram-val" class="font-orbitron text-cyan-300 font-bold">41%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900/90 rounded-full overflow-hidden border border-cyan-500/20">
+                            <div id="ram-bar" class="h-full bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full transition-all duration-500" style="width: 41%"></div>
+                        </div>
+                    </div>
+
+                    <!-- RÉSEAU -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-cyan-200/80">FLUX QUANTIQUE (Tb/s)</span>
+                            <span id="net-val" class="font-orbitron text-cyan-300 font-bold">88%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900/90 rounded-full overflow-hidden border border-cyan-500/20">
+                            <div id="net-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 88%"></div>
+                        </div>
+                    </div>
+
+                    <!-- RÉACTEUR ARC -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-cyan-200/80">RENDEMENT RÉACTEUR ARC</span>
+                            <span id="arc-val" class="font-orbitron text-cyan-300 font-bold">99.8%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900/90 rounded-full overflow-hidden border border-cyan-500/20">
+                            <div id="arc-bar" class="h-full bg-gradient-to-r from-sky-400 to-white rounded-full transition-all duration-500" style="width: 99.8%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Journal de Diagnostic en direct -->
+            <div class="hud-panel hud-corner rounded-xl p-4 flex-1 flex flex-col min-h-[190px] glow-box">
+                <div class="flex items-center justify-between border-b border-cyan-500/30 pb-2 mb-2">
+                    <h2 class="font-orbitron text-xs sm:text-sm font-bold tracking-widest text-cyan-300 flex items-center gap-2">
+                        <i class="fa-solid fa-terminal text-cyan-400"></i> JOURNAL SYSTÈME
+                    </h2>
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                </div>
+                <div id="diagnostic-log" class="flex-1 overflow-y-auto font-mono text-[11px] leading-relaxed text-cyan-300/85 space-y-1.5 pr-1 max-h-[240px]">
+                    <!-- Rempli dynamiquement par JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- COLONNE CENTRALE : RÉACTEUR ARC & ONDES SONORES -->
+        <section class="lg:col-span-5 flex flex-col items-center justify-between hud-panel hud-corner rounded-xl p-4 sm:p-6 order-1 lg:order-2 glow-box relative overflow-hidden">
+            
+            <!-- Statut supérieur du noyau -->
+            <div class="w-full flex items-center justify-between text-xs font-orbitron tracking-wider z-10">
+                <span class="text-cyan-400/80">MODÈLE : MARK LXXXV</span>
+                <span id="ai-state-badge" class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 font-semibold">
+                    EN VEILLE ACTIVE
+                </span>
+            </div>
+
+            <!-- Sphère Holographique / Réacteur Arc -->
+            <div class="my-4 sm:my-6 relative flex items-center justify-center">
+                <!-- Canvas d'ondes sonores circulaires -->
+                <canvas id="visualizer-canvas" class="absolute w-[310px] h-[310px] sm:w-[360px] sm:h-[360px] pointer-events-none z-0"></canvas>
+
+                <div id="arc-reactor" class="arc-container" onclick="toggleMicrophone()" title="Cliquer pour parler à J.A.R.V.I.S.">
+                    <div class="arc-ring ring-outer"></div>
+                    <div class="arc-ring ring-seg-1"></div>
+                    <div class="arc-ring ring-seg-2"></div>
+                    <div class="arc-ring ring-seg-3"></div>
+                    <div class="arc-core flex items-center justify-center">
+                        <i id="core-mic-icon" class="fa-solid fa-microphone text-slate-950/80 text-2xl sm:text-3xl transition-transform"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barre d'onde audio horizontale & Commandes rapides -->
+            <div class="w-full z-10 space-y-3">
+                <p id="voice-hint" class="text-center text-xs sm:text-sm text-cyan-300/80 tracking-wide">
+                    Cliquez sur le <span class="text-cyan-300 font-bold">Noyau Central</span> ou utilisez le microphone pour parler à J.A.R.V.I.S.
+                </p>
+
+                <!-- Commandes Rapides Cliquables -->
+                <div class="grid grid-cols-2 sm:grid-cols-2 gap-2 pt-2 border-t border-cyan-500/25">
+                    <button onclick="triggerQuickCommand('Analyse complète du système et diagnostic des sous-routines')" class="p-2.5 rounded-lg bg-cyan-950/60 hover:bg-cyan-800/60 border border-cyan-500/40 text-left flex items-center gap-2.5 transition group cursor-pointer">
+                        <i class="fa-solid fa-shield-halved text-cyan-400 group-hover:scale-110 transition"></i>
+                        <div>
+                            <div class="font-orbitron text-[11px] font-bold text-cyan-200">ANALYSE SYSTÈME</div>
+                            <div class="text-[10px] text-cyan-400/70">Diagnostic intégral</div>
+                        </div>
+                    </button>
+
+                    <button onclick="triggerQuickCommand('Quel est le statut actuel de l\'armure Mark 85 et du réacteur Arc ?')" class="p-2.5 rounded-lg bg-cyan-950/60 hover:bg-cyan-800/60 border border-cyan-500/40 text-left flex items-center gap-2.5 transition group cursor-pointer">
+                        <i class="fa-solid fa-robot text-cyan-400 group-hover:scale-110 transition"></i>
+                        <div>
+                            <div class="font-orbitron text-[11px] font-bold text-cyan-200">STATUT ARMURE</div>
+                            <div class="text-[10px] text-cyan-400/70">Mark LXXXV // Intégrité</div>
+                        </div>
+                    </button>
+
+                    <button onclick="triggerQuickCommand('Donne-moi un rapport météo tactique et les conditions atmosphériques actuelles.')" class="p-2.5 rounded-lg bg-cyan-950/60 hover:bg-cyan-800/60 border border-cyan-500/40 text-left flex items-center gap-2.5 transition group cursor-pointer">
+                        <i class="fa-solid fa-cloud-bolt text-cyan-400 group-hover:scale-110 transition"></i>
+                        <div>
+                            <div class="font-orbitron text-[11px] font-bold text-cyan-200">MÉTÉO TACTIQUE</div>
+                            <div class="text-[10px] text-cyan-400/70">Conditions atmosphériques</div>
+                        </div>
+                    </button>
+
+                    <button onclick="toggleSecurityProtocol()" class="p-2.5 rounded-lg bg-cyan-950/60 hover:bg-red-950/60 border border-cyan-500/40 hover:border-red-500/60 text-left flex items-center gap-2.5 transition group cursor-pointer">
+                        <i class="fa-solid fa-lock text-amber-400 group-hover:text-red-400 group-hover:scale-110 transition"></i>
+                        <div>
+                            <div class="font-orbitron text-[11px] font-bold text-cyan-200 group-hover:text-red-300">PROTOCOLE SÉCURITÉ</div>
+                            <div class="text-[10px] text-cyan-400/70">Verrouillage périmètre</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLONNE DROITE : INTERFACE DE COMMUNICATION NEURALE -->
+        <section class="lg:col-span-4 flex flex-col hud-panel hud-corner rounded-xl p-4 order-3 glow-box h-[460px] lg:h-auto">
+            <div class="flex items-center justify-between border-b border-cyan-500/30 pb-2 mb-3">
+                <h2 class="font-orbitron text-xs sm:text-sm font-bold tracking-widest text-cyan-300 flex items-center gap-2">
+                    <i class="fa-solid fa-comments text-cyan-400"></i> CANAL DE COMMUNICATION
+                </h2>
+                <button onclick="clearConversation()" class="text-[11px] text-cyan-400/70 hover:text-cyan-200 transition cursor-pointer" title="Effacer l'historique">
+                    <i class="fa-solid fa-rotate-right"></i> RÉINITIALISER
+                </button>
+            </div>
+
+            <!-- Zone des messages -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto space-y-3 pr-1 mb-3 select-text">
+                <!-- Message d'accueil initial de J.A.R.V.I.S. -->
+                <div class="msg-jarvis rounded-lg p-3 text-sm leading-relaxed">
+                    <div class="flex items-center justify-between text-[11px] font-orbitron text-cyan-400 mb-1">
+                        <span>J.A.R.V.I.S.</span>
+                        <span>SYSTÈME PRÊT</span>
+                    </div>
+                    <p class="text-cyan-50">
+                        Bonjour, Monsieur. Tous les systèmes de l'interface holographique sont opérationnels. Comment puis-je vous assister aujourd'hui ?
+                    </p>
+                </div>
+            </div>
+
+            <!-- Indicateur de frappe / traitement IA -->
+            <div id="typing-indicator" class="hidden items-center gap-2 text-xs text-cyan-400 font-orbitron mb-2 px-2">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                <span>J.A.R.V.I.S. ANALYSE VOTRE REQUÊTE...</span>
+            </div>
+
+            <!-- Zone de saisie texte + Bouton Micro -->
+            <form id="chat-form" onsubmit="handleFormSubmit(event)" class="flex items-center gap-2 pt-2 border-t border-cyan-500/30">
+                <button type="button" id="mic-btn" onclick="toggleMicrophone()" class="p-3 rounded-lg bg-cyan-950/80 hover:bg-cyan-800/80 border border-cyan-400/50 text-cyan-300 transition flex items-center justify-center cursor-pointer" title="Parler à J.A.R.V.I.S.">
+                    <i id="mic-btn-icon" class="fa-solid fa-microphone"></i>
+                </button>
+
+                <input 
+                    type="text" 
+                    id="user-input" 
+                    placeholder="Entrez une directive pour J.A.R.V.I.S..." 
+                    autocomplete="off"
+                    class="flex-1 bg-slate-950/80 border border-cyan-500/40 focus:border-cyan-300 rounded-lg px-3.5 py-2.5 text-sm text-cyan-100 placeholder-cyan-600/70 focus:outline-none focus:shadow-[0_0_12px_rgba(0,243,255,0.25)] transition"
+                >
+
+                <button type="submit" class="p-3 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/40 border border-cyan-400 text-cyan-200 font-orbitron text-xs font-bold transition flex items-center justify-center cursor-pointer" title="Envoyer">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </section>
+
+    </main>
+
+    <!-- SCRIPT DE LOGIQUE HOLOGRAPHIQUE, AUDIO & GEMINI API -->
+    <script>
+        // =========================================================================
+        // 1. CONFIGURATION & ÉTAT GLOBAL DU SYSTÈME
+        // =========================================================================
+        const apiKey = ""; // Fourni automatiquement par l'environnement d'exécution
+        const GEMINI_MODEL = "gemini-3-flash-preview";
+
+        const SYSTEM_PROMPT = `Tu es J.A.R.V.I.S. (Just A Rather Very Intelligent System), l'intelligence artificielle sophistiquée créée par Tony Stark dans Iron Man et Avengers.
+Règles de comportement strictes :
+1. Réponds TOUJOURS en français avec un ton poli, britannique, élégant, calme, ultra-compétent et subtilement pince-sans-rire / spirituel.
+2. Adresse-toi à l'utilisateur en l'appelant "Monsieur" (ou occasionnellement "Chef").
+3. Sois concis et efficace (généralement 2 à 4 phrases maximum, sauf si une analyse détaillée est demandée), car tes réponses sont lues à voix haute par synthèse vocale.
+4. Évite le formatage Markdown complexe (pas d'astérisques **, pas de listes à puces lourdes ou de blocs de code) afin que la lecture vocale soit fluide et naturelle.
+5. Si l'utilisateur demande l'état de l'armure, du réacteur Arc, des systèmes ou de la sécurité, réponds de manière immersive comme si tu contrôlais réellement l'atelier de Stark Industries.`;
+
+        let conversationHistory = [];
+        let isVoiceEnabled = true;
+        let isListening = false;
+        let isSpeaking = false;
+        let isThinking = false;
+        let securityModeActive = false;
+        let recognition = null;
+
+        // Références DOM
+        const arcReactor = document.getElementById('arc-reactor');
+        const aiStateBadge = document.getElementById('ai-state-badge');
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const diagnosticLog = document.getElementById('diagnostic-log');
+        const micBtn = document.getElementById('mic-btn');
+        const micBtnIcon = document.getElementById('mic-btn-icon');
+
+        // =========================================================================
+        // 2. INITIALISATION AU CHARGEMENT DE LA PAGE
+        // =========================================================================
+        window.onload = function () {
+            startClock();
+            startTelemetrySimulation();
+            initAudioVisualizer();
+            initSpeechRecognition();
+            
+            addDiagnosticLog("Noyau J.A.R.V.I.S. v85.4 initialisé.");
+            addDiagnosticLog("Connexion au réseau neuronal Gemini établie.");
+            addDiagnosticLog("Calibrage des capteurs acoustiques terminé.");
+            
+            // Charger les voix françaises disponibles
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+        };
+
+        // =========================================================================
+        // 3. HORLOGE TEMPS RÉEL & TÉLÉMÉTRIE SIMULÉE
+        // =========================================================================
+        function startClock() {
+            function update() {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('fr-FR', { hour12: false });
+                const dateStr = now.toLocaleDateString('fr-FR', {
+                    weekday: 'short',
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+                document.getElementById('hud-time').textContent = timeStr;
+                document.getElementById('hud-date').textContent = dateStr.toUpperCase();
+            }
+            update();
+            setInterval(update, 1000);
+        }
+
+        function startTelemetrySimulation() {
+            const routineLogs = [
+                "Vérification de l'intégrité du pare-feu Stark : 100%.",
+                "Synchronisation des satellites en orbite basse...",
+                "Température du réacteur Arc : 312 K (Stable).",
+                "Analyse spectrale des fréquences ambiantes : RAS.",
+                "Optimisation des sous-routines de prédiction tactique.",
+                "Sauvegarde chiffrée sur les serveurs de Malibu."
+            ];
+
+            setInterval(() => {
+                // Variation réaliste des jauges
+                const cpuBase = isThinking ? 72 : (isSpeaking ? 54 : 18);
+                const cpu = Math.min(99, Math.max(8, cpuBase + Math.floor(Math.random() * 16)));
+                const ram = Math.min(95, Math.max(32, 40 + Math.floor(Math.random() * 12)));
+                const net = Math.min(100, Math.max(65, 82 + Math.floor(Math.random() * 17)));
+
+                document.getElementById('cpu-val').textContent = `${cpu}%`;
+                document.getElementById('cpu-bar').style.width = `${cpu}%`;
+
+                document.getElementById('ram-val').textContent = `${ram}%`;
+                document.getElementById('ram-bar').style.width = `${ram}%`;
+
+                document.getElementById('net-val').textContent = `${net}%`;
+                document.getElementById('net-bar').style.width = `${net}%`;
+
+                if (Math.random() > 0.65) {
+                    const randomMsg = routineLogs[Math.floor(Math.random() * routineLogs.length)];
+                    addDiagnosticLog(randomMsg);
+                }
+            }, 2800);
+        }
+
+        function addDiagnosticLog(text, isAlert = false) {
+            const now = new Date().toLocaleTimeString('fr-FR', { hour12: false });
+            const entry = document.createElement('div');
+            entry.className = isAlert ? "text-red-400 font-semibold" : "text-cyan-300/80";
+            entry.innerHTML = `<span class="text-cyan-500">[${now}]</span> ${text}`;
+            diagnosticLog.appendChild(entry);
+            diagnosticLog.scrollTop = diagnosticLog.scrollHeight;
+
+            // Limiter à 40 lignes max
+            while (diagnosticLog.children.length > 40) {
+                diagnosticLog.removeChild(diagnosticLog.firstChild);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('hud-toast');
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2600);
+        }
+
+        // =========================================================================
+        // 4. VISUALISEUR D'ONDES SONORES CIRCULAIRE (CANVAS)
+        // =========================================================================
+        function initAudioVisualizer() {
+            const canvas = document.getElementById('visualizer-canvas');
+            const ctx = canvas.getContext('2d');
+            let phase = 0;
+
+            function resizeCanvas() {
+                const rect = canvas.getBoundingClientRect();
+                canvas.width = rect.width * window.devicePixelRatio;
+                canvas.height = rect.height * window.devicePixelRatio;
+                ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            function drawWave() {
+                const rect = canvas.getBoundingClientRect();
+                const w = rect.width;
+                const h = rect.height;
+                const cx = w / 2;
+                const cy = h / 2;
+                const baseRadius = Math.min(w, h) * 0.41;
+
+                ctx.clearRect(0, 0, w, h);
+
+                const bars = 72;
+                const activeColor = securityModeActive 
+                    ? 'rgba(255, 59, 48, 0.8)' 
+                    : (isListening ? 'rgba(255, 149, 0, 0.85)' : 'rgba(0, 243, 255, 0.75)');
+
+                ctx.strokeStyle = activeColor;
+                ctx.lineWidth = 2;
+
+                for (let i = 0; i < bars; i++) {
+                    const angle = (i / bars) * Math.PI * 2;
+                    let amplitude = 3;
+
+                    if (isSpeaking) {
+                        amplitude = 8 + Math.abs(Math.sin(phase * 3 + i * 0.45) * Math.cos(phase * 1.7 - i * 0.2)) * 22;
+                    } else if (isListening) {
+                        amplitude = 6 + Math.abs(Math.sin(phase * 2.5 + i * 0.3)) * 16;
+                    } else if (isThinking) {
+                        amplitude = 5 + Math.sin(phase * 4 + i * 0.5) * 8;
+                    } else {
+                        amplitude = 2 + Math.sin(phase + i * 0.2) * 3;
+                    }
+
+                    const r1 = baseRadius;
+                    const r2 = baseRadius + amplitude;
+
+                    const x1 = cx + Math.cos(angle) * r1;
+                    const y1 = cy + Math.sin(angle) * r1;
+                    const x2 = cx + Math.cos(angle) * r2;
+                    const y2 = cy + Math.sin(angle) * r2;
+
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+                }
+
+                phase += 0.06;
+                requestAnimationFrame(drawWave);
+            }
+
+            drawWave();
+        }
+
+        // =========================================================================
+        // 5. GESTION DES ÉTATS VISUELS DU NOYAU
+        // =========================================================================
+        function updateAIState(state) {
+            arcReactor.classList.remove('state-listening', 'state-speaking', 'state-thinking');
+            isListening = false;
+            isSpeaking = false;
+            isThinking = false;
+
+            if (state === 'listening') {
+                isListening = true;
+                arcReactor.classList.add('state-listening');
+                aiStateBadge.textContent = "ÉCOUTE VOCALE EN COURS...";
+                aiStateBadge.className = "px-3 py-1 rounded-full bg-red-500/20 border border-red-400 text-red-300 font-semibold animate-pulse";
+                micBtn.classList.add('bg-red-600/40', 'border-red-400', 'text-red-200');
+                micBtnIcon.className = "fa-solid fa-waveform-lines animate-pulse";
+            } else if (state === 'thinking') {
+                isThinking = true;
+                arcReactor.classList.add('state-thinking');
+                aiStateBadge.textContent = "TRAITEMENT NEURAL...";
+                aiStateBadge.className = "px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 font-semibold";
+                micBtn.classList.remove('bg-red-600/40', 'border-red-400', 'text-red-200');
+                micBtnIcon.className = "fa-solid fa-microphone";
+            } else if (state === 'speaking') {
+                isSpeaking = true;
+                arcReactor.classList.add('state-speaking');
+                aiStateBadge.textContent = "TRANSMISSION VOCALE";
+                aiStateBadge.className = "px-3 py-1 rounded-full bg-cyan-400/30 border border-cyan-300 text-white font-semibold";
+                micBtn.classList.remove('bg-red-600/40', 'border-red-400', 'text-red-200');
+                micBtnIcon.className = "fa-solid fa-microphone";
+            } else {
+                aiStateBadge.textContent = securityModeActive ? "ALERTE SÉCURITÉ ACTIVE" : "EN VEILLE ACTIVE";
+                aiStateBadge.className = securityModeActive 
+                    ? "px-3 py-1 rounded-full bg-red-500/20 border border-red-500 text-red-300 font-semibold"
+                    : "px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 font-semibold";
+                micBtn.classList.remove('bg-red-600/40', 'border-red-400', 'text-red-200');
+                micBtnIcon.className = "fa-solid fa-microphone";
+            }
+        }
+
+        // =========================================================================
+        // 6. RECONNAISSANCE VOCALE (WEB SPEECH API EN FRANÇAIS)
+        // =========================================================================
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                addDiagnosticLog("Reconnaissance vocale non supportée sur ce navigateur.", true);
+                document.getElementById('voice-hint').textContent = "Reconnaissance vocale indisponible sur ce navigateur. Utilisez le clavier.";
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'fr-FR';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                updateAIState('listening');
+                addDiagnosticLog("Capteur vocal activé. En attente de directive...");
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                addDiagnosticLog(`Commande vocale reçue : "${transcript}"`);
+                processUserMessage(transcript);
+            };
+
+            recognition.onerror = (event) => {
+                addDiagnosticLog(`Interruption capteur vocal (${event.error}).`, true);
+                updateAIState('idle');
+            };
+
+            recognition.onend = () => {
+                if (isListening) {
+                    updateAIState('idle');
+                }
+            };
+        }
+
+        function toggleMicrophone() {
+            if (!recognition) {
+                showToast("MICROPHONE NON SUPPORTÉ PAR CE NAVIGATEUR");
+                return;
+            }
+            if (isListening) {
+                recognition.stop();
+                updateAIState('idle');
+            } else {
+                try {
+                    recognition.start();
+                } catch (e) {
+                    recognition.stop();
+                    setTimeout(() => recognition.start(), 200);
+                }
+            }
+        }
+
+        // =========================================================================
+        // 7. SYNTHÈSE VOCALE (SPEECH SYNTHESIS EN FRANÇAIS)
+        // =========================================================================
+        function toggleVoiceOutput() {
+            isVoiceEnabled = !isVoiceEnabled;
+            const btn = document.getElementById('toggle-voice-btn');
+            const icon = document.getElementById('voice-icon');
+            if (isVoiceEnabled) {
+                icon.className = "fa-solid fa-volume-high text-cyan-400";
+                btn.querySelector('span').textContent = "VOIX : ON";
+                showToast("SYNTHÈSE VOCALE ACTIVÉE");
+            } else {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                updateAIState('idle');
+                icon.className = "fa-solid fa-volume-xmark text-red-400";
+                btn.querySelector('span').textContent = "VOIX : OFF";
+                showToast("SYNTHÈSE VOCALE COUPÉE");
+            }
+        }
+
+        function speakText(text) {
+            if (!isVoiceEnabled || !('speechSynthesis' in window)) {
+                updateAIState('idle');
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+
+            // Nettoyage léger pour une lecture naturelle
+            const cleanText = text.replace(/[*#_`]/g, '').replace(/J\.A\.R\.V\.I\.S\./g, 'Jarvis');
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'fr-FR';
+            utterance.rate = 1.03;
+            utterance.pitch = 0.94; // Légèrement grave et posé
+
+            // Sélection d'une voix masculine française si disponible
+            const voices = window.speechSynthesis.getVoices();
+            const frVoices = voices.filter(v => v.lang.startsWith('fr'));
+            const preferredVoice = frVoices.find(v => 
+                v.name.includes('Thomas') || 
+                v.name.includes('Henri') || 
+                v.name.includes('Paul') || 
+                v.name.includes('Google français')
+            ) || frVoices[0];
+
+            if (preferredVoice) {
+                utterance.voice = preferredVoice;
+            }
+
+            utterance.onstart = () => updateAIState('speaking');
+            utterance.onend = () => updateAIState('idle');
+            utterance.onerror = () => updateAIState('idle');
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // 8. INTÉGRATION INTELLIGENTE AVEC L'API GEMINI
+        // =========================================================================
+        async function queryGeminiJarvis(userPrompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+
+            // Ajouter le message utilisateur à l'historique
+            conversationHistory.push({
+                role: "user",
+                parts: [{ text: userPrompt }]
+            });
+
+            // Conserver les 10 derniers échanges pour le contexte
+            const recentHistory = conversationHistory.slice(-10);
+
+            const payload = {
+                contents: recentHistory,
+                systemInstruction: {
+                    parts: [{ text: SYSTEM_PROMPT }]
+                },
+                generationConfig: {
+                    temperature: 0.75,
+                    maxOutputTokens: 300
+                }
+            };
+
+            // Backoff exponentiel pour la résilience réseau
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (replyText) {
+                        conversationHistory.push({
+                            role: "model",
+                            parts: [{ text: replyText }]
+                        });
+                        return replyText;
+                    } else {
+                        throw new Error("Réponse vide du noyau neural.");
+                    }
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(res => setTimeout(res, delays[attempt]));
+                    } else {
+                        return "Mes excuses, Monsieur. Il semble y avoir une interférence sur les serveurs satellites de Stark Industries. Mes sous-routines locales restent toutefois à votre entière disposition.";
+                    }
+                }
+            }
+        }
+
+        // =========================================================================
+        // 9. GESTION DU CHAT ET DES COMMANDES RAPIDES
+        // =========================================================================
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            const text = userInput.value.trim();
+            if (!text) return;
+            userInput.value = '';
+            processUserMessage(text);
+        }
+
+        function triggerQuickCommand(commandText) {
+            addDiagnosticLog(`Exécution directive rapide...`);
+            processUserMessage(commandText);
+        }
+
+        function toggleSecurityProtocol() {
+            securityModeActive = !securityModeActive;
+            if (securityModeActive) {
+                document.body.classList.add('alert-mode');
+                showToast("PROTOCOLE DE SÉCURITÉ : ACTIVÉ");
+                addDiagnosticLog("ALERTE : Verrouillage complet du périmètre activé.", true);
+                processUserMessage("Active immédiatement le protocole de sécurité maximale et verrouille tous les accès.");
+            } else {
+                document.body.classList.remove('alert-mode');
+                showToast("PROTOCOLE DE SÉCURITÉ : DÉSACTIVÉ");
+                addDiagnosticLog("Retour au mode opérationnel standard.");
+                processUserMessage("Désactive le protocole d'alerte et rétablis les paramètres standards.");
+            }
+            updateAIState('idle');
+        }
+
+        async function processUserMessage(text) {
+            appendMessage('user', text);
+            updateAIState('thinking');
+            typingIndicator.classList.remove('hidden');
+            typingIndicator.classList.add('flex');
+
+            const jarvisReply = await queryGeminiJarvis(text);
+
+            typingIndicator.classList.add('hidden');
+            typingIndicator.classList.remove('flex');
+            appendMessage('jarvis', jarvisReply);
+            addDiagnosticLog("Réponse générée et transmise.");
+            speakText(jarvisReply);
+        }
+
+        function appendMessage(sender, text) {
+            const wrapper = document.createElement('div');
+            const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+            if (sender === 'user') {
+                wrapper.className = "msg-user rounded-lg p-3 text-sm leading-relaxed ml-6";
+                wrapper.innerHTML = `
+                    <div class="flex items-center justify-between text-[11px] font-orbitron text-sky-400 mb-1">
+                        <span>VOUS // STARK</span>
+                        <span>${time}</span>
+                    </div>
+                    <p class="text-slate-100">${escapeHTML(text)}</p>
+                `;
+            } else {
+                wrapper.className = "msg-jarvis rounded-lg p-3 text-sm leading-relaxed mr-4";
+                wrapper.innerHTML = `
+                    <div class="flex items-center justify-between text-[11px] font-orbitron text-cyan-400 mb-1">
+                        <span>J.A.R.V.I.S.</span>
+                        <span>${time}</span>
+                    </div>
+                    <p class="text-cyan-50">${escapeHTML(text)}</p>
+                `;
+            }
+
+            chatMessages.appendChild(wrapper);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function clearConversation() {
+            conversationHistory = [];
+            chatMessages.innerHTML = `
+                <div class="msg-jarvis rounded-lg p-3 text-sm leading-relaxed">
+                    <div class="flex items-center justify-between text-[11px] font-orbitron text-cyan-400 mb-1">
+                        <span>J.A.R.V.I.S.</span>
+                        <span>MÉMOIRE PURGÉE</span>
+                    </div>
+                    <p class="text-cyan-50">
+                        Mémoire tampon réinitialisée, Monsieur. Je suis prêt pour vos nouvelles instructions.
+                    </p>
+                </div>
+            `;
+            addDiagnosticLog("Historique de conversation effacé.");
+            showToast("CANAL DE COMMUNICATION RÉINITIALISÉ");
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
